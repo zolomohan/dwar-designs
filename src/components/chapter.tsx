@@ -3,20 +3,20 @@ import { GalleryButton } from "@/components/gallery";
 import { SectionHeading } from "@/components/section-heading";
 import type { Chapter as ChapterContent } from "@/content/projects";
 
-type Props = { slug: string; chapter: ChapterContent };
+type Props = { chapter: ChapterContent };
 
-export function Chapter({ slug, chapter }: Props) {
+export function Chapter({ chapter }: Props) {
   return (
     <section className="mx-auto max-w-7xl px-5 pt-20 sm:px-8 lg:pt-28">
       <SectionHeading title={chapter.title} text={chapter.text} />
       <div className="mt-10">
-        <Pictures slug={slug} chapter={chapter} />
+        <Pictures chapter={chapter} />
       </div>
     </section>
   );
 }
 
-function Pictures({ slug, chapter: { layout, pictures } }: Props) {
+function Pictures({ chapter: { layout, pictures } }: Props) {
   if (layout === "feature") {
     return (
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[1.9fr_1fr] lg:grid-rows-2">
@@ -36,7 +36,7 @@ function Pictures({ slug, chapter: { layout, pictures } }: Props) {
               placeholder="blur"
               className="h-full w-full object-cover"
             />
-            <GalleryButton slug={slug} photo={picture.src} />
+            <GalleryButton photo={picture.src} />
           </div>
         ))}
       </div>
@@ -55,7 +55,7 @@ function Pictures({ slug, chapter: { layout, pictures } }: Props) {
               placeholder="blur"
               className="w-full"
             />
-            <GalleryButton slug={slug} photo={picture.src} />
+            <GalleryButton photo={picture.src} />
           </div>
         ))}
       </div>
@@ -74,7 +74,7 @@ function Pictures({ slug, chapter: { layout, pictures } }: Props) {
               placeholder="blur"
               className="w-full"
             />
-            <GalleryButton slug={slug} photo={picture.src} />
+            <GalleryButton photo={picture.src} />
           </div>
           <figcaption className="mt-4">
             <span className="block font-display text-xl font-bold text-title">

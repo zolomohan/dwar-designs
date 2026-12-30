@@ -6,29 +6,26 @@ import exterior from "@/assets/p1-exterior-night.jpg";
 import bedroom from "@/assets/p1-master.jpg";
 import daylight from "@/assets/p1-render-day.jpg";
 import living from "@/assets/p4-living.jpg";
-import { GalleryButton } from "@/components/gallery";
 
 const sizes = "(min-width: 1024px) 280px, 45vw";
 
 /* Each picture fills a 4:3 stage. They are decorative: the captions say it all. */
 
 const renders = [
-  { src: bedroom, slug: "project-1", place: "top-0 right-0" },
-  { src: exterior, slug: "project-1", place: "top-[12%] left-[12%]" },
-  { src: living, slug: "project-4", place: "bottom-0 left-0" },
+  { src: bedroom, place: "top-0 right-0" },
+  { src: exterior, place: "top-[12%] left-[12%]" },
+  { src: living, place: "bottom-0 left-0" },
 ];
 
 function Renders() {
-  return renders.map(({ src, slug, place }) => (
-    <div key={place} className={`absolute h-[76%] w-[76%] ${place}`}>
-      <Image
-        src={src}
-        alt=""
-        sizes={sizes}
-        className="h-full w-full border-4 border-white object-cover"
-      />
-      <GalleryButton slug={slug} photo={src} />
-    </div>
+  return renders.map(({ src, place }) => (
+    <Image
+      key={place}
+      src={src}
+      alt=""
+      sizes={sizes}
+      className={`absolute h-[76%] w-[76%] border-4 border-white object-cover ${place}`}
+    />
   ));
 }
 

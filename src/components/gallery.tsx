@@ -1,7 +1,6 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import Link from "next/link";
 import {
   createContext,
   use,
@@ -13,59 +12,56 @@ import {
 } from "react";
 import { galleryOf, projects, type Project } from "@/content/projects";
 
-type Open = (slug: string, photo: StaticImageData) => void;
-type View = { project: Project; index: number; onItsPage: boolean };
+const GalleryContext = createContext<(photo: StaticImageData) => void>(
+  () => {},
+);
 
-const GalleryContext = createContext<Open>(() => {});
+/** Holds the full-screen gallery that every photo on a project's page opens. */
+export function GalleryProvider({
+  slug,
+  children,
+}: {
+  slug: string;
+  children: ReactNode;
+}) {
+  const project = projects.find((item) => item.slug === slug)!;
+  const [index, setIndex] = useState<number | null>(null);
 
-/** Holds the one full-screen gallery that every photo on the site opens. */
-export function GalleryProvider({ children }: { children: ReactNode }) {
-  const [view, setView] = useState<View | null>(null);
-
-  const open: Open = (slug, photo) => {
-    const project = projects.find((item) => item.slug === slug);
-    if (!project) return;
-    const index = galleryOf(project).findIndex(
+  const open = (photo: StaticImageData) => {
+    const found = galleryOf(project).findIndex(
       ({ src, crops }) => src.src === photo.src || crops.includes(photo.src),
     );
-    setView({
-      project,
-      index: Math.max(index, 0),
-      onItsPage: window.location.pathname === `/projects/${slug}`,
-    });
+    setIndex(Math.max(found, 0));
   };
 
   return (
     <GalleryContext value={open}>
       {children}
-      {view && <Gallery {...view} onClose={() => setView(null)} />}
+      {index !== null && (
+        <Gallery
+          project={project}
+          index={index}
+          onClose={() => setIndex(null)}
+        />
+      )}
     </GalleryContext>
   );
 }
 
 /**
- * Covers a photo and opens the project's gallery at that photo. The photo's
- * wrapper must be `relative`.
+ * Covers a photo and opens the gallery at that photo. The photo's wrapper must
+ * be `relative`.
  */
-export function GalleryButton({
-  slug,
-  photo,
-  className = "",
-}: {
-  slug: string;
-  photo: StaticImageData;
-  className?: string;
-}) {
+export function GalleryButton({ photo }: { photo: StaticImageData }) {
   const open = use(GalleryContext);
-  const project = projects.find((item) => item.slug === slug);
 
   return (
     <button
       type="button"
       aria-haspopup="dialog"
-      aria-label={`Open the ${project?.name} gallery`}
-      onClick={() => open(slug, photo)}
-      className={`photo-button absolute inset-0 ${className}`}
+      aria-label="Open the gallery"
+      onClick={() => open(photo)}
+      className="photo-button absolute inset-0"
     />
   );
 }
@@ -88,9 +84,12 @@ function Icon({ d }: { d: string }) {
 function Gallery({
   project,
   index: first,
-  onItsPage,
   onClose,
-}: View & { onClose: () => void }) {
+}: {
+  project: Project;
+  index: number;
+  onClose: () => void;
+}) {
   const pictures = galleryOf(project);
   const count = pictures.length;
   const [index, setIndex] = useState(first);
@@ -143,20 +142,7 @@ function Gallery({
       className="gallery on-dark fixed inset-0 h-dvh max-h-none w-full max-w-none flex-col bg-ink text-white open:flex"
     >
       <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-8">
-        <p className="flex min-w-0 flex-wrap items-baseline gap-x-5">
-          <span className="font-display text-2xl font-bold">
-            {project.name}
-          </span>
-          {!onItsPage && (
-            <Link
-              href={`/projects/${project.slug}`}
-              onClick={onClose}
-              className="py-1 underline decoration-white/50 underline-offset-4 hover:decoration-white"
-            >
-              See the project
-            </Link>
-          )}
-        </p>
+        <p className="font-display text-2xl font-bold">{project.name}</p>
         <div className="flex items-center gap-5">
           <p aria-live="polite" className="tabular-nums">
             <span className="sr-only">Photo </span>

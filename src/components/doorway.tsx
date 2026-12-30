@@ -1,6 +1,4 @@
 import Image from "next/image";
-import { GalleryButton } from "@/components/gallery";
-import p2Exterior from "@/assets/p2-exterior-night.jpg";
 import villa from "@/assets/doorway-view.jpg";
 
 /**
@@ -25,7 +23,6 @@ export function Doorway() {
           <div className="door-handle text-white" />
         </div>
       </div>
-      <GalleryButton slug="project-2" photo={p2Exterior} className="arch" />
     </div>
   );
 }

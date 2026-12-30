@@ -3,15 +3,12 @@ import Link from "next/link";
 import drawing from "@/assets/p1-drawing.png";
 import render from "@/assets/p1-render-day.jpg";
 import staircase from "@/assets/staircase-dining.jpg";
-import p1Living from "@/assets/p1-living.jpg";
-import p4Living from "@/assets/p4-living.jpg";
 import startAdd from "@/assets/start-add.jpg";
 import startFinish from "@/assets/start-finish.jpg";
 import startPlot from "@/assets/start-plot.jpg";
 import { columns, container, doorWidth } from "@/components/columns";
 import { Deliverables } from "@/components/deliverables";
 import { Doorway } from "@/components/doorway";
-import { GalleryButton } from "@/components/gallery";
 import { Hero } from "@/components/hero";
 import { People } from "@/components/people";
 import { SectionHeading } from "@/components/section-heading";
@@ -25,24 +22,18 @@ const starts = [
     title: "I have a plot",
     text: "We design the whole house, from the layout to the last cupboard.",
     src: startPlot,
-    slug: "project-2",
-    full: startPlot,
     alt: "White villa with an arched balcony and brick lattice parapet",
   },
   {
     title: "I want to add to my home",
     text: "We plan new rooms, floors or terraces that sit well with what you have.",
     src: startAdd,
-    slug: "project-1",
-    full: p1Living,
     alt: "Living room with a staircase, wooden shelving and grey sofa",
   },
   {
     title: "I have a home to finish",
     text: "We design every room: living, dining, kitchen, bedrooms and pooja, complete with lighting, colours and furniture.",
     src: startFinish,
-    slug: "project-4",
-    full: p4Living,
     alt: "Finished living room with a cane-sided sofa and marigold wingback chair",
   },
 ];
@@ -110,7 +101,7 @@ export default function Home() {
               ))}
             </dl>
           </div>
-          <div className={`relative w-full lg:ml-auto ${doorWidth}`}>
+          <div className={`w-full lg:ml-auto ${doorWidth}`}>
             <Image
               src={staircase}
               alt="Dining table with green chairs beneath a curved staircase and a painted leaf mural"
@@ -118,7 +109,6 @@ export default function Home() {
               placeholder="blur"
               className="h-full w-full object-cover"
             />
-            <GalleryButton slug="project-2" photo={staircase} />
           </div>
         </div>
       </section>
@@ -146,16 +136,13 @@ export default function Home() {
           <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
             {starts.map((start) => (
               <li key={start.title}>
-                <div className="relative">
-                  <Image
-                    src={start.src}
-                    alt={start.alt}
-                    sizes="(min-width: 1280px) 390px, (min-width: 768px) 33vw, 100vw"
-                    placeholder="blur"
-                    className="w-full"
-                  />
-                  <GalleryButton slug={start.slug} photo={start.full} />
-                </div>
+                <Image
+                  src={start.src}
+                  alt={start.alt}
+                  sizes="(min-width: 1280px) 390px, (min-width: 768px) 33vw, 100vw"
+                  placeholder="blur"
+                  className="w-full"
+                />
                 <h3 className="mt-5 text-2xl leading-tight text-title">
                   {start.title}
                 </h3>
@@ -213,28 +200,22 @@ export default function Home() {
           />
           <div className="mt-12 grid gap-8 md:grid-cols-[837fr_1180fr] md:gap-6">
             <figure>
-              <div className="relative">
-                <Image
-                  src={drawing}
-                  alt="Front elevation drawing of the villa with dimensions and level marks"
-                  sizes="(min-width: 768px) 42vw, 100vw"
-                  className="w-full border border-line md:aspect-[837/908]"
-                />
-                <GalleryButton slug="project-1" photo={drawing} />
-              </div>
+              <Image
+                src={drawing}
+                alt="Front elevation drawing of the villa with dimensions and level marks"
+                sizes="(min-width: 768px) 42vw, 100vw"
+                className="w-full border border-line md:aspect-[837/908]"
+              />
               <figcaption className="mt-3">Construction drawing</figcaption>
             </figure>
             <figure>
-              <div className="relative">
-                <Image
-                  src={render}
-                  alt="Daylight render of the same concrete villa with a framed balcony"
-                  sizes="(min-width: 768px) 58vw, 100vw"
-                  placeholder="blur"
-                  className="w-full object-cover md:aspect-[1180/908]"
-                />
-                <GalleryButton slug="project-1" photo={render} />
-              </div>
+              <Image
+                src={render}
+                alt="Daylight render of the same concrete villa with a framed balcony"
+                sizes="(min-width: 768px) 58vw, 100vw"
+                placeholder="blur"
+                className="w-full object-cover md:aspect-[1180/908]"
+              />
               <figcaption className="mt-3">Render</figcaption>
             </figure>
           </div>

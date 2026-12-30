@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, League_Spartan } from "next/font/google";
 import { Contact } from "@/components/contact";
 import { Footer } from "@/components/footer";
-import { GalleryProvider } from "@/components/gallery";
 import { Header } from "@/components/header";
 import { ThemeScript } from "@/components/theme-script";
 import "./globals.css";
@@ -54,9 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <Header />
-        <GalleryProvider>
-          <main id="main">{children}</main>
-        </GalleryProvider>
+        <main id="main">{children}</main>
         <Contact />
         <Footer />
       </body>
