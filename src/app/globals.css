@@ -1,26 +1,307 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-league-spartan);
+  --font-sans: var(--font-dm-sans);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  /* Brand palette, from the studio's colour sheet */
+  --color-ruby: #a91a2c;
+  --color-burgundy: #701723;
+  --color-gunmetal: #444345;
+  --color-silver: #cecece;
+  --color-ink: #222223;
+  --color-slate: #333234;
+
+  /* Project colours, from the deck */
+  --color-sage: #61674f;
+  --color-marigold: #8c6520;
+
+  /* Colours by role: light-dark(light mode, dark mode) */
+  --color-page: light-dark(#fff, #171617);
+  --color-tint: light-dark(#efecea, #232122);
+  --color-text: light-dark(#444345, #cfcccd);
+  --color-strong: light-dark(#222223, #fff);
+  --color-title: light-dark(#000, #fff);
+  --color-heading: light-dark(#701723, #fff);
+  --color-accent: light-dark(#a91a2c, #f0717d);
+  --color-edge: light-dark(#701723, #861f2f);
+  --color-line: light-dark(#cecece, #4a484a);
+  --color-ground: light-dark(#222223, #cecece);
+}
+
+/* Dark when the device is, unless the visitor has chosen with the toggle. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+  &:where([data-theme="dark"] *) {
+    @slot;
   }
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html {
+  color-scheme: light dark;
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* A faint dot grid, like an architect's sketch paper. */
+  background: var(--color-page)
+    radial-gradient(
+      circle,
+      light-dark(rgb(34 34 34 / 0.13), rgb(255 255 255 / 0.09)) 1px,
+      transparent 1.5px
+    )
+    50% 0 / 32px 32px;
+  color: var(--color-text);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.on-dark :focus-visible {
+  outline-color: #fff;
+}
+
+/* The button over a photo: its outline sits inside, where nothing clips it. */
+.photo-button:focus-visible {
+  outline: 3px solid var(--color-ruby);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px #fff;
+}
+
+/* The full-screen gallery. The page behind it stays put. */
+html:has(.gallery[open]) {
+  overflow: hidden;
+}
+
+.gallery {
+  animation: gallery-in 0.25s ease-out;
+}
+
+@keyframes gallery-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.arch {
+  border-radius: 999rem 999rem 0 0;
+}
+
+/*
+ * One stair of the "step by step" heading: a tread under the word, and a riser
+ * down to the stair before. `--level` says how many stairs up it is.
+ */
+.stair {
+  /* Whole pixels, so every stair comes out exactly the same height. */
+  --rise: round(0.34em, 1px);
+  --line: round(0.07em, 1px);
+  position: relative;
+  margin-bottom: calc(var(--level, 0) * var(--rise));
+  padding: 0 0.2em 0.06em;
+  border-bottom: var(--line) solid var(--color-ground);
+  white-space: nowrap;
+}
+
+/* Every stair above the ground is as wide as the word "step" needs. */
+.stair[class*="level"] {
+  width: round(2.2em, 1px);
+  padding-inline: 0;
+  text-align: center;
+}
+
+.stair[class*="level"]::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: var(--line);
+  height: calc(var(--rise) + var(--line));
+  background: var(--color-ground);
+}
+
+.stair:has(svg) {
+  padding-bottom: 0;
+}
+
+/*
+ * Frosted glass, for the header and its mobile menu. The glass is a layer of
+ * its own because a blur inside another blurred element cannot see the page.
+ */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-strong) 14%, transparent);
+  background: color-mix(in srgb, var(--color-page) 68%, transparent);
+  backdrop-filter: blur(20px) saturate(1.7);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass::before {
+    background: var(--color-page);
+  }
+}
+
+/*
+ * The header's "Let's talk" button. On a page with a hero it folds away until
+ * the hero, which has the same button, has scrolled past.
+ */
+.header-cta {
+  max-width: 8rem;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width 0.3s ease,
+    margin 0.3s ease,
+    padding 0.3s ease,
+    opacity 0.3s ease,
+    visibility 0.3s,
+    background-color 0.15s;
+}
+
+:root:has([data-hero]):not([data-past-hero]) .header-cta {
+  max-width: 0;
+  margin-left: -2rem;
+  padding-inline: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/*
+ * The hero doorway. The door is hinged on the left and swings inward until it
+ * is fully open. Sizes are in cqw, a share of the frame's width, so the depth
+ * looks the same on every screen. The resting styles are the open door.
+ */
+.doorway {
+  container-type: inline-size;
+  --swing: 1.9s cubic-bezier(0.7, 0, 0.2, 1) 0.4s backwards;
+}
+
+.doorway-opening {
+  perspective: 240cqw;
+  perspective-origin: 48% 77%;
+}
+
+.door {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(90deg);
+  animation: door-open var(--swing);
+}
+
+/* One slim bar set directly on the door: a front, and the side seen when open. */
+.door-handle {
+  position: absolute;
+  top: 44%;
+  right: 7cqw;
+  width: 1.4cqw;
+  height: 26cqw;
+  transform-style: preserve-3d;
+}
+
+.door-handle::before,
+.door-handle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+}
+
+.door-handle::before {
+  transform: translateZ(1.4cqw);
+}
+
+.door-handle::after {
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+}
+
+.doorway-view {
+  animation: step-in 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s backwards;
+}
+
+@keyframes door-open {
+  from {
+    transform: rotateY(0deg);
+  }
+}
+
+@keyframes step-in {
+  from {
+    transform: scale(1.1);
+  }
+}
+
+/* The name board on the front door swings from its nail, then settles. */
+.name-board {
+  transform-origin: 50% 0;
+}
+
+@media (hover: hover) {
+  .front-door:hover .name-board {
+    animation: sway 1.8s ease-in-out;
+  }
+}
+
+@keyframes sway {
+  20% {
+    transform: rotate(1.1deg);
+  }
+  45% {
+    transform: rotate(-0.7deg);
+  }
+  70% {
+    transform: rotate(0.3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .door,
+  .doorway-view,
+  .gallery,
+  .front-door:hover .name-board {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

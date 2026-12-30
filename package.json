@@ -4,8 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "next build && node scripts/resize-images.mjs",
     "lint": "eslint"
   },
   "dependencies": {
@@ -20,6 +19,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "sharp": "0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
